@@ -2723,7 +2723,8 @@ function devPanelHTML(k){const tab=k.tab||'level';
       h+=`<div class="row"><div class="ic">${itemIcon(it)}</div><div class="grow"><div class="nm">${esc(it.name)}</div><div class="small">${itemStat(it)}</div></div><button class="btn gold" data-act="kpgive:${i}">Give</button></div>`;});return h;}
   if(tab==='money'){const btns=(act,list,unit)=>'<div class="kpg kp4">'+list.map(v=>`<button class="btn alt" data-act="${act}:${v}">+${fmt(v)}${unit}</button>`).join('')+'</div>';
     return h+`<div class="row"><div class="grow"><div class="nm">Rel: ${fmt(S.rel)}</div></div></div>`+btns('kprel',[1000,100000,10000000,1000000000],'')+`<div class="pick"><input id="kpRel" type="number" min="1" inputmode="numeric" aria-label="Rel to add"><button class="btn gold" data-act="kprelset">Add Rel</button></div>`
-      +`<div class="row"><div class="grow"><div class="nm">Candy corn: ${fmt(S.candy||0)}</div></div></div>`+btns('kpcandy',[100,1000,10000,100000],'')+`<div class="pick"><input id="kpCandy" type="number" min="1" inputmode="numeric" aria-label="Candy corn to add"><button class="btn gold" data-act="kpcandyset">Add candy corn</button></div>`;}
+      +`<div class="row"><div class="grow"><div class="nm">Candy corn: ${fmt(S.candy||0)}</div></div></div>`+btns('kpcandy',[100,1000,10000,100000],'')+`<div class="pick"><input id="kpCandy" type="number" min="1" inputmode="numeric" aria-label="Candy corn to add"><button class="btn gold" data-act="kpcandyset">Add candy corn</button></div>`
+      +`<div class="row"><div class="grow"><div class="nm">Hitman tokens: ${fmt(S.tokens||0)}</div></div></div>`+btns('kptok',[10,100,1000,10000],'')+`<div class="pick"><input id="kpTok" type="number" min="1" inputmode="numeric" aria-label="Hitman tokens to add"><button class="btn gold" data-act="kptokset">Add hitman tokens</button></div>`;}
   if(tab==='dungeons'){h+='<p class="small">Count any dungeon as beaten (as if you beat its boss), or undo it.</p>';
     DUNGEONS.forEach((D,i)=>{const b=devBeaten(i);h+=`<div class="row"><div class="ic">${b?'✅':D.boss[0]}</div><div class="grow"><div class="nm">${D.name}</div><div class="small">${b?'Beaten':'Not beaten'} · Boss: ${D.boss[1]}</div></div><button class="btn ${b?'alt':'gold'}" data-act="kpbeat:${i}">${b?'Undo':'Mark beaten'}</button></div>`;});
     return h;}
@@ -2749,6 +2750,7 @@ function devItems(){const out=[];
     for(const type of ['bow','shield'])out.push({sec:'DUNGEON TREASURE',type,tier,name:'Legendary '+MAT[tier]+(type==='bow'?' Bow':' Shield'),atk:Math.round(baseAtk(tier)*q*WMUL[type]),price:Math.round(priceOf(tier)*q)});}
   for(const c of CANDY_STOCK())out.push(Object.assign({sec:'CANDY SHOP'},c));
   out.push({sec:'SECRET',type:'sword',tier:0,name:'1234',atk:1234,price:0,exact:1234},{sec:'SECRET',type:'spear',tier:0,name:'1234',atk:1234,price:0,exact:1234},{sec:'SECRET',type:'sword',tier:0,name:'The Plastic Spoon',atk:1,price:0,spoon:true});
+  for(const k of HITW_KEYS){const W=HITW[k];out.push({sec:'HITMAN WEAPONS',type:W.type,tier:19,name:W.name,atk:W.mult?Math.round(baseAtk(19)*3):0,price:0,hitman:k});}   /* the same as buying them from Jack */
   return out;}
 /* ================= MULTIPLAYER (early access) =================
    Live connection: claude.ai's room (everyone who has the game open). In a local preview, two windows talk through a BroadcastChannel.
@@ -3153,6 +3155,8 @@ pbody.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!e
     case 'kpcandy':S.candy=(S.candy||0)+(+b);save();toast('+'+fmt(+b)+' candy corn','#ffb347');break;
     case 'kprelset':{const f=$('#kpRel'),v=Math.floor(+(f&&f.value)||0);if(v>0){S.rel+=v;save();toast('+'+fmt(v)+' Rel','#ffcf5a');}break;}
     case 'kpcandyset':{const f=$('#kpCandy'),v=Math.floor(+(f&&f.value)||0);if(v>0){S.candy=(S.candy||0)+v;save();toast('+'+fmt(v)+' candy corn','#ffb347');}break;}
+    case 'kptok':S.tokens=(S.tokens||0)+(+b);save();toast('+'+fmt(+b)+' hitman tokens','#ffcf5a');break;
+    case 'kptokset':{const f=$('#kpTok'),v=Math.floor(+(f&&f.value)||0);if(v>0){S.tokens=(S.tokens||0)+v;save();toast('+'+fmt(v)+' hitman tokens','#ffcf5a');}break;}
     case 'kpbeat':{const i=+b,was=devBeaten(i);devSetBeaten(i,!was);save();toast(DUNGEONS[i].name+(was?' no longer counts as beaten':' counts as beaten'),'#ffcf5a');break;}
     case 'kptown':{const i=+b;S.devTowns=S.devTowns||{};if(S.devTowns[i])delete S.devTowns[i];else S.devTowns[i]=1;save();toast(TOWNS[i].name+(S.devTowns[i]?' unlocked':' locked again'),'#ffcf5a');break;}
     case 'hit':{const m=hitBoard()[+b];if(m){hitStart(m);return;}break;}
